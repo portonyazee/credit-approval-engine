@@ -1,0 +1,45 @@
+# Build context exclusions for Docker images.
+
+# --- Version control ------------------------------------------------------
+.git/
+.gitignore
+.gitattributes
+
+# --- Local environment ----------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# --- Python caches --------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+venv/
+.tox/
+
+# --- Tooling --------------------------------------------------------------
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- IDE ------------------------------------------------------------------
+.idea/
+.vscode/
+
+# --- Tests & docs ---------------------------------------------------------
+tests/
+docs/
+*.md
+!README.md
+
+# --- Local artefacts ------------------------------------------------------
+models/
+logs/
+*.log
+
+# --- Compose / dev only ---------------------------------------------------
+docker-compose.yml
+docker-compose.*.yml

@@ -1,0 +1,78 @@
+# =============================================================================
+# Credit Approval Engine - Rule Engine Definitions
+# =============================================================================
+# Spec reference: tech-spec.md section 3.4 (Rule Engine)
+#
+# Aturan dievaluasi sequential. Apabila salah satu aturan ber-severity
+# `hard_reject` gagal lulus, eksekusi short-circuit dan sisa aturan ditandai
+# `skipped` dalam audit log.
+#
+# Bumping ``version`` memicu reload otomatis pada engine yang sudah online
+# (file-watcher) tanpa restart kontainer.
+# =============================================================================
+
+version: "2026.05.01"
+
+rules:
+  - id: "R01"
+    name: "NIK Blacklist Check"
+    framework: "Hard Policy"
+    evaluator: "nik_blacklist"
+    severity: "hard_reject"
+    reason_id: "NIK_BLACKLISTED"
+
+  - id: "R02"
+    name: "Duplicate Application Filter"
+    framework: "Hard Policy"
+    evaluator: "duplicate_application"
+    severity: "hard_reject"
+    reason_id: "DUPLICATE_APPLICATION"
+    params:
+      lookback_days: 30
+
+  - id: "R03"
+    name: "Applicant Age Range Bounds"
+    framework: "Hard Policy"
+    evaluator: "age_bounds"
+    severity: "hard_reject"
+    reason_id: "AGE_OUT_OF_RANGE"
+    params:
+      min_age: 21
+      max_age_at_tenor_end: 65
+
+  - id: "R04"
+    name: "Debt-to-Income Threshold Limit"
+    framework: "Hard Policy"
+    evaluator: "dti_threshold"
+    severity: "hard_reject"
+    reason_id: "DTI_TOO_HIGH"
+    params:
+      min_monthly_income_idr: 3000000
+      max_dti_ratio: 0.60
+
+  - id: "R05"
+    name: "Loan-to-Value Maximum Bound"
+    framework: "Hard Policy"
+    evaluator: "ltv_bounds"
+    severity: "hard_reject"
+    reason_id: "LTV_EXCEEDED"
+    params:
+      max_ltv_baru: 0.85
+      max_ltv_bekas: 0.80
+
+  - id: "R06"
+    name: "Fraud Risk Watchlist Cross-Check"
+    framework: "Hard Policy"
+    evaluator: "fraud_watchlist"
+    severity: "hard_reject"
+    reason_id: "FRAUD_FLAGGED"
+
+  - id: "R07"
+    name: "Maximum Tenure Restrictions"
+    framework: "Hard Policy"
+    evaluator: "tenor_restrictions"
+    severity: "hard_reject"
+    reason_id: "TENOR_EXCEEDED"
+    params:
+      max_tenor_baru_months: 72
+      max_tenor_bekas_months: 60

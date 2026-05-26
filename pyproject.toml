@@ -1,0 +1,140 @@
+[project]
+name = "cae"
+version = "0.1.0"
+description = "Credit Approval Engine (CAE) MVP - Phase 1"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+authors = [
+    { name = "CAE Engineering Team" },
+]
+license = { text = "Proprietary" }
+
+dependencies = [
+    # Web framework
+    "fastapi>=0.115.0,<0.116",
+    "uvicorn[standard]>=0.32.0,<0.33",
+    "jinja2>=3.1.4,<4",
+
+    # Settings & validation
+    "pydantic>=2.9.0,<3",
+    "pydantic-settings>=2.5.0,<3",
+    "email-validator>=2.2.0,<3",
+
+    # Database
+    "sqlalchemy[asyncio]>=2.0.35,<2.1",
+    "asyncpg>=0.30.0,<0.31",
+    "alembic>=1.13.3,<2",
+
+    # Cache
+    "redis>=5.1.0,<6",
+
+    # HTTP client (SLIK integration)
+    "httpx>=0.27.2,<0.28",
+
+    # Logging & observability
+    "structlog>=24.4.0,<25",
+    "prometheus-client>=0.21.0,<0.22",
+    "opentelemetry-api>=1.27.0,<2",
+    "opentelemetry-sdk>=1.27.0,<2",
+    "opentelemetry-instrumentation-fastapi>=0.48b0,<1",
+    "opentelemetry-exporter-otlp>=1.27.0,<2",
+
+    # Security
+    "python-jose[cryptography]>=3.3.0,<4",
+    "passlib[bcrypt]>=1.7.4,<2",
+    "bcrypt==4.0.1",
+
+    # Config
+    "pyyaml>=6.0.2,<7",
+    "watchfiles>=0.24.0,<0.25",
+
+    # IDs
+    "uuid7>=0.1.0,<0.2",
+
+    # ML inference (loaded at runtime)
+    "lightgbm>=4.5.0,<5",
+    "shap>=0.46.0,<0.47",
+    "numpy>=1.26.0,<3",
+    "pandas>=2.2.3,<3",
+    "scikit-learn>=1.5.2,<2",
+]
+
+[project.optional-dependencies]
+trainer = [
+    "optuna>=4.0.0,<5",
+    "matplotlib>=3.9.2,<4",
+]
+
+dev = [
+    # Test
+    "pytest>=8.3.3,<9",
+    "pytest-asyncio>=0.24.0,<0.25",
+    "pytest-cov>=5.0.0,<6",
+    "testcontainers[postgres,redis]>=4.8.2,<5",
+    "schemathesis>=3.36.0,<4",
+
+    # Lint & format
+    "ruff>=0.6.9,<0.7",
+    "black>=24.10.0,<25",
+    "mypy>=1.11.2,<2",
+
+    # Misc
+    "ipython>=8.27.0,<9",
+]
+
+[project.scripts]
+cae-api = "cae.main:run"
+
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["cae"]
+
+# ---------------------------------------------------------------------------
+# Tooling configuration
+# ---------------------------------------------------------------------------
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["cae/persistence/migrations/versions"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "N",   # pep8-naming
+    "C4",  # comprehensions
+    "SIM", # simplify
+    "RUF", # ruff-specific
+]
+ignore = [
+    "E501",  # line length handled by black
+    "B008",  # FastAPI Depends pattern
+]
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+exclude = ["cae/persistence/migrations/"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --cov=cae --cov-report=term-missing"
+markers = [
+    "integration: integration tests requiring docker (deselect with '-m not integration')",
+    "slow: slow tests",
+]

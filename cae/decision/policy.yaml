@@ -1,0 +1,41 @@
+# =============================================================================
+# Credit Approval Engine - Decision Policy Thresholds
+# =============================================================================
+# Spec reference: tech-spec.md section 3.7 (Decision Policy).
+#
+# Owner: Risk Management. File ini diisolasi dari kode aplikasi sehingga tim
+# Risk dapat menyesuaikan ambang batas tanpa rilis baru (sasaran OI-02).
+#
+# Catatan:
+# * Threshold thin-file lebih ketat 5 percentage points (spec FR-08).
+# * Versi diturunkan ke audit log per keputusan agar bisa di-trace bila tim
+#   Risk mengubah threshold di tengah operasi.
+# =============================================================================
+
+version: "2026.05.01"
+
+thresholds:
+  full_file:
+    band_b: 0.05    # PD < 5%   -> auto_approve_conditional (Band B)
+    band_c: 0.15    # PD < 15%  -> refer_review (Band C)
+    band_d: 0.30    # PD < 30%  -> auto_reject_score (Band D)
+  thin_file:
+    band_b: 0.10    # +5pp lebih ketat
+    band_c: 0.20
+    band_d: 0.25
+
+# Band A: PD < band_b (auto_approve)
+# Band B: band_b <= PD < band_c (auto_approve_conditional)
+# Band C: band_c <= PD < band_d (refer_review)
+# Band D: PD >= band_d (auto_reject_score)
+
+band_b_conditions:
+  # Memaksa peningkatan minimal DP saat applicant mengajukan DP < 25%.
+  min_dp_pct_when_dp_below: 0.25
+  enforced_min_dp_pct: 0.25
+
+  # Memangkas tenor untuk applicant DTI menengah-tinggi yang minta tenor panjang.
+  max_tenor_when_long_tenor_high_dti:
+    tenor_months_threshold: 48
+    dti_ratio_threshold: 0.45
+    enforced_max_tenor_months: 48

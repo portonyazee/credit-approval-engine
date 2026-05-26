@@ -1,0 +1,65 @@
+# --- Python ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+.eggs/
+build/
+dist/
+develop-eggs/
+downloads/
+eggs/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+MANIFEST
+.installed.cfg
+pip-log.txt
+pip-delete-this-directory.txt
+
+# --- Virtual envs ---------------------------------------------------------
+.venv/
+venv/
+env/
+ENV/
+
+# --- Tooling caches -------------------------------------------------------
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.hypothesis/
+coverage.xml
+*.cover
+
+# --- IDE ------------------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# --- Environment & secrets ------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# --- Local artifacts ------------------------------------------------------
+models/
+!models/.gitkeep
+*.pkl
+*.joblib
+logs/
+*.log
+
+# --- Lock files (uv only) -------------------------------------------------
+# uv.lock dicommit. pip-tools / poetry lock disesuaikan project.
